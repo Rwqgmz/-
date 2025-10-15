@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>个人门户</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Font Awesome -->
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <!-- 引入 Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
+    <!-- 自定义 Tailwind 配置 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#3b82f6',
+                        secondary: '#10b981',
+                        accent: '#6366f1',
+                        dark: '#1e293b',
+                        light: '#f8fafc'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                },
+            }
+        }
+    </script>
+    <!-- 自定义工具类 -->
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .text-shadow {
+                text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            }
+            .transition-custom {
+                transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            }
+        }
+    </style>
+    <!-- 自定义样式 -->
+    <style>
+        /* 全局样式 */
+        body {
+            scroll-behavior: smooth;
+        }
+        
+        /* 动画效果 */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .animate-fadeInUp {
+            animation: fadeInUp 0.8s ease-out forwards;
+        }
+        
+        /* 滚动条样式 */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #3b82f6;
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: #2563eb;
+        }
+        
+        /* 加载动画 */
+        .loader {
+            border-top-color: #3b82f6;
+            animation: spinner 0.8s linear infinite;
+        }
+        
+        @keyframes spinner {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="bg-light text-dark font-sans">
+    <!-- 导航栏 -->
+    <nav id="navbar" class="fixed w-full bg-white/80 backdrop-blur-md z-50 transition-all duration-300 shadow-sm">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex-shrink-0 flex items-center">
+                    <span class="text-2xl font-bold text-primary">个人门户</span>
+                </div>
+                
+                <!-- 桌面导航 -->
+                <div class="hidden md:block">
+                    <div class="ml-10 flex items-center space-x-8">
+                        <a href="#home" class="nav-link text-gray-700 hover:text-primary transition-colors duration-200 font-medium">首页</a>
+                        <a href="#about" class="nav-link text-gray-700 hover:text-primary transition-colors duration-200 font-medium">关于我</a>
+                        <a href="#work" class="nav-link text-gray-700 hover:text-primary transition-colors duration-200 font-medium">工作经历</a>
+                        <a href="#skills" class="nav-link text-gray-700 hover:text-primary transition-colors duration-200 font-medium">技能专长</a>
+                        <a href="#hobbies" class="nav-link text-gray-700 hover:text-primary transition-colors duration-200 font-medium">兴趣爱好</a>
+                        <a href="#contact" class="nav-link text-gray-700 hover:text-primary transition-colors duration-200 font-medium">联系我</a>
+                    </div>
+                </div>
+                
+                <!-- 移动端菜单按钮 -->
+                <div class="md:hidden">
+                    <button id="menu-toggle" class="text-gray-700 hover:text-primary focus:outline-none">
+                        <i class="fa fa-bars text-2xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 移动端导航菜单 -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white shadow-lg">
+            <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3">
+                <a href="#home" class="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-primary hover:bg-gray-50">首页</a>
+                <a href="#about" class="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-primary hover:bg-gray-50">关于我</a>
+                <a href="#work" class="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-primary hover:bg-gray-50">工作经历</a>
+                <a href="#skills" class="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-primary hover:bg-gray-50">技能专长</a>
+                <a href="#hobbies" class="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-primary hover:bg-gray-50">兴趣爱好</a>
+                <a href="#contact" class="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-primary hover:bg-gray-50">联系我</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 主页/英雄区 -->
+    <section id="home" class="pt-32 pb-20 bg-gradient-to-b from-blue-50 to-white">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row items-center">
+                <div class="md:w-1/2 md:pr-12 animate-fadeInUp" style="animation-delay: 0.2s;">
+                    <h1 class="text-[clamp(2.5rem,5vw,4rem)] font-bold leading-tight text-dark mb-4">
+                        你好，我是<span class="text-primary">[杨亚如]</span>
+                    </h1>
+                    <p class="text-[clamp(1.1rem,2vw,1.3rem)] text-gray-600 mb-8">
+                        [软件开发工程师] | [不会管理的开发不是好程序员]
+                    </p>
+                    <p class="text-gray-700 mb-8 max-w-xl">
+                        欢迎访问我的个人门户网站！这里展示了我的基本信息、工作经历、技能专长和兴趣爱好，希望能让你更好地了解我。
+                    </p>
+                    <div class="flex flex-wrap gap-4">
+                        <a href="#contact" class="px-6 py-3 bg-primary text-white font-medium rounded-lg shadow-lg hover:shadow-xl hover:bg-primary/90 transform hover:-translate-y-1 transition-all duration-300">
+                            联系我
+                        </a>
+                        <a href="#about" class="px-6 py-3 border border-primary text-primary font-medium rounded-lg hover:bg-primary/5 transform hover:-translate-y-1 transition-all duration-300">
+                            了解更多
+                        </a>
+                    </div>
+                    <div class="mt-10 flex space-x-4">
+                        <a href="#" class="text-gray-500 hover:text-primary transition-colors duration-300">
+                            <i class="fa fa-github text-2xl"></i>
+                        </a>
+                        <a href="#" class="text-gray-500 hover:text-primary transition-colors duration-300">
+                            <i class="fa fa-linkedin text-2xl"></i>
+                        </a>
+                        <a href="#" class="text-gray-500 hover:text-primary transition-colors duration-300">
+                            <i class="fa fa-twitter text-2xl"></i>
+                        </a>
+                        <a href="#" class="text-gray-500 hover:text-primary transition-colors duration-300">
+                            <i class="fa fa-envelope text-2xl"></i>
+                        </a>
+                    </div>
+                </div>
+                <div class="md:w-1/2 mt-12 md:mt-0 animate-fadeInUp" style="animation-delay: 0.4s;">
+                    <div class="relative w-64 h-64 sm:w-72 sm:h-72 md:w-80 md:h-80 mx-auto">
+                        <div class="absolute inset-0 rounded-full bg-gradient-to-r from-primary to-accent opacity-20 blur-2xl"></div>
+                        <div class="absolute inset-2 rounded-full bg-white overflow-hidden border-4 border-white shadow-xl">
+                            <img src="https://picsum.photos/id/1005/600/600" alt="个人照片" class="w-full h-full object-cover">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 关于我 -->
+    <section id="about" class="py-20 bg-white">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-[clamp(1.8rem,3vw,2.5rem)] font-bold text-dark mb-4">关于我</h2>
+                <div class="w-20 h-1 bg-primary mx-auto mb-6 rounded-full"></div>
+                <p class="text-gray-600 max-w-2xl mx-auto">
+                    了解我的背景、教育经历和个人特质
+                </p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+                <div class="space-y-8">
+                    <div class="bg-gray-50 p-6 rounded-xl shadow-sm">
+                        <h3 class="text-xl font-semibold mb-4 text-dark flex items-center">
+                            <i class="fa fa-user-circle text-primary mr-3"></i>个人简介
+                        </h3>
+                        <p class="text-gray-700 leading-relaxed">
+                            我是一个充满激情和创造力的[程序员]，拥有[4]年的工作经验。我热爱[UE开发]，并不断寻求学习和成长的机会。我注重细节，善于解决问题，并且具有良好的团队合作精神。
+                        </p>
+                    </div>
+                    
+                    <div class="bg-gray-50 p-6 rounded-xl shadow-sm">
+                        <h3 class="text-xl font-semibold mb-4 text-dark flex items-center">
+                            <i class="fa fa-graduation-cap text-primary mr-3"></i>教育背景
+                        </h3>
+                        <div class="space-y-4">
+                            <div class="border-l-4 border-primary pl-4">
+                                <h4 class="font-medium text-dark">[本科]，[软件工程]</h4>
+                                <p class="text-gray-600">[中国石油大学胜利学院] | [2016-2020]</p>
+                            </div>
+                            <div class="border-l-4 border-primary pl-4">
+                                <h4 class="font-medium text-dark">[学位]，[专业]</h4>
+                                <p class="text-gray-600">[学校名称] | [起止时间]</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-gray-50 p-8 rounded-xl shadow-sm">
+                    <h3 class="text-xl font-semibold mb-6 text-dark flex items-center">
+                        <i class="fa fa-info-circle text-primary mr-3"></i>基本信息
+                    </h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="flex items-center">
+                            <i class="fa fa-map-marker text-primary w-8"></i>
+                            <span class="text-gray-700">[南京，中国]</span>
+                        </div>
+                        <div class="flex items-center">
+                            <i class="fa fa-envelope text-primary w-8"></i>
+                            <span class="text-gray-700">[17862156985@163.com]</span>
+                        </div>
+                        <div class="flex items-center">
+                            <i class="fa fa-phone text-primary w-8"></i>
+                            <span class="text-gray-700">[17862156985]</span>
+                        </div>
+                        <div class="flex items-center">
+                            <i class="fa fa-globe text-primary w-8"></i>
+                            <span class="text-gray-700">[个人网站]</span>
+                        </div>
+                        <div class="flex items-center">
+                            <i class="fa fa-birthday-cake text-primary w-8"></i>
+                            <span class="text-gray-700">[1997/10/14]</span>
+                        </div>
+                        <div class="flex items-center">
+                            <i class="fa fa-language text-primary w-8"></i>
+                            <span class="text-gray-700">[汉语]</span>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-8">
+                        <a href="#" class="inline-block px-6 py-3 bg-primary text-white font-medium rounded-lg shadow hover:bg-primary/90 transform hover:-translate-y-1 transition-all duration-300">
+                            <i class="fa fa-download mr-2"></i>下载简历
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 工作经历 -->
+    <section id="work" class="py-20 bg-gray-50">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-[clamp(1.8rem,3vw,2.5rem)] font-bold text-dark mb-4">工作经历</h2>
+                <div class="w-20 h-1 bg-primary mx-auto mb-6 rounded-full"></div>
+                <p class="text-gray-600 max-w-2xl mx-auto">
+                    我的职业生涯和专业发展历程
+                </p>
+            </div>
+            
+            <div class="space-y-12">
+                <!-- 工作经历项 1 -->
+                <div class="flex flex-col md:flex-row gap-6 items-start md:items-center bg-white p-8 rounded-xl shadow-sm hover:shadow-md transition-all duration-300">
+                    <div class="md:w-1/4 flex-shrink-0">
+                        <div class="text-center md:text-right">
+                            <span class="inline-block px-3 py-1 bg-primary/10 text-primary rounded-full text-sm font-medium mb-2">[起止时间]</span>
+                            <h3 class="text-xl font-semibold text-dark">[公司名称]</h3>
+                        </div>
+                    </div>
+                    <div class="md:w-1/2">
+                        <h4 class="text-lg font-medium text-dark mb-2">[职位名称]</h4>
+                        <p class="text-gray-600 mb-4">
+                            [简要描述你的主要职责和成就。使用要点列表展示具体的贡献和成果。]
+                        </p>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="px-3 py-1 bg-gray-100 text-gray-700 rounded-full text-sm">[技能1]</span>
+                            <span class="px-3 py-1 bg-gray-100 text-gray-700 rounded-full text-sm">[技能2]</span>
+                            <span class="px-3 py-1 bg-gray-100 text-gray-700 rounded-full text-sm">[技能3]</span>
+                        </div>
+                    </div>
+                    <div class="md:w-1/4">
+                        <div class="w-32 h-32 bg-gray-100 rounded-lg overflow-hidden mx-auto md:ml-auto">
+                            <img src="https://picsum.photos/id/180/200/200" alt="公司logo" class="w-full h-full object-cover">
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 工作经历项 2 -->
+                <div class="flex flex-col md:flex-row gap-6 items-start md:items-center bg-white p-8 rounded-xl shadow-sm hover:shadow-md transition-all duration-300">
+                    <div class="md:w-1/4 flex-shrink-0">
+                        <div class="text-center md:text-right">
+                            <span class="inline-block px-3 py-1 bg-primary/10 text-primary rounded-full text-sm font-medium mb-2">[起止时间]</span>
+                            <h3 class="text-xl font-semibold text-dark">[公司名称]</h3>
+                        </div>
+                    </div>
+                    <div class="md:w-1/2">
+                        <h4 class="text-lg font-medium text-dark mb-2">[职位名称]</h4>
+                        <p class="text-gray-600 mb-4">
+                            [简要描述你的主要职责和成就。使用要点列表展示具体的贡献和成果。]
+                        </p>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="px-3 py-1 bg-gray-100 text-gray-700 rounded-full text-sm">[技能1]</span>
+                            <span class="px-3 py-1 bg-gray-100 text-gray-700 rounded-full text-sm">[技能2]</span>
+                            <span class="px-3 py-1 bg-gray-100 text-gray-700 rounded-full text-sm">[技能3]</span>
+                        </div>
+                    </div>
+                    <div class="md:w-1/4">
+                        <div class="w-32 h-32 bg-gray-100 rounded-lg overflow-hidden mx-auto md:ml-auto">
+                            <img src="https://picsum.photos/id/200/200/200" alt="公司logo" class="w-full h-full object-cover">
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 工作经历项 3 -->
+                <div class="flex flex-col md:flex-row gap-6 items-start md:items-center bg-white p-8 rounded-xl shadow-sm hover:shadow-md transition-all duration-300">
+                    <div class="md:w-1/4 flex-shrink-0">
+                        <div class="text-center md:text-right">
+                            <span class="inline-block px-3 py-1 bg-primary/10 text-primary rounded-full text-sm font-medium mb-2">[起止时间]</span>
+                            <h3 class="text-xl font-semibold text-dark">[公司名称]</h3>
+                        </div>
+                    </div>
+                    <div class="md:w-1/2">
+                        <h4 class="text-lg font-medium text-dark mb-2">[职位名称]</h4>
+                        <p class="text-gray-600 mb-4">
+                            [简要描述你的主要职责和成就。使用要点列表展示具体的贡献和成果。]
+                        </p>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="px-3 py-1 bg-gray-100 text-gray-700 rounded-full text-sm">[技能1]</span>
+                            <span class="px-3 py-1 bg-gray-100 text-gray-700 rounded-full text-sm">[技能2]</span>
+                            <span class="px-3 py-1 bg-gray-100 text-gray-700 rounded-full text-sm">[技能3]</span>
+                        </div>
+                    </div>
+                    <div class="md:w-1/4">
+                        <div class="w-32 h-32 bg-gray-100 rounded-lg overflow-hidden mx-auto md:ml-auto">
+                            <img src="https://picsum.photos/id/237/200/200" alt="公司logo" class="w-full h-full object-cover">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 技能专长 -->
+    <section id="skills" class="py-20 bg-white">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-[clamp(1.8rem,3vw,2.5rem)] font-bold text-dark mb-4">技能专长</h2>
+                <div class="w-20 h-1 bg-primary mx-auto mb-6 rounded-full"></div>
+                <p class="text-gray-600 max-w-2xl mx-auto">
+                    我的专业技能和能力水平
+                </p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-12">
+                <!-- 技术技能 -->
+                <div class="bg-gray-50 p-8 rounded-xl shadow-sm">
+                    <h3 class="text-xl font-semibold mb-6 text-dark flex items-center">
+                        <i class="fa fa-code text-primary mr-3"></i>技术技能
+                    </h3>
+                    
+                    <div class="space-y-6">
+                        <!-- 技能条 1 -->
+                        <div>
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="font-medium text-gray-700">[技能名称1]</span>
+                                <span class="text-gray-600">[熟练度]%</span>
+                            </div>
+                            <div class="h-2 bg-gray-200 rounded-full overflow-hidden">
+                                <div class="h-full bg-primary rounded-full" style="width: [熟练度]%"></div>
+                            </div>
+                        </div>
+                        
+                        <!-- 技能条 2 -->
+                        <div>
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="font-medium text-gray-700">[技能名称2]</span>
+                                <span class="text-gray-600">[熟练度]%</span>
+                            </div>
+                            <div class="h-2 bg-gray-200 rounded-full overflow-hidden">
+                                <div class="h-full bg-primary rounded-full" style="width: [熟练度]%"></div>
+                            </div>
+                        </div>
+                        
+                        <!-- 技能条 3 -->
+                        <div>
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="font-medium text-gray-700">[技能名称3]</span>
+                                <span class="text-gray-600">[熟练度]%</span>
+                            </div>
+                            <div class="h-2 bg-gray-200 rounded-full overflow-hidden">
+                                <div class="h-full bg-primary rounded-full" style="width: [熟练度]%"></div>
+                            </div>
+                        </div>
+                        
+                        <!-- 技能条 4 -->
+                        <div>
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="font-medium text-gray-700">[技能名称4]</span>
+                                <span class="text-gray-600">[熟练度]%</span>
+                            </div>
+                            <div class="h-2 bg-gray-200 rounded-full overflow-hidden">
+                                <div class="h-full bg-primary rounded-full" style="width: [熟练度]%"></div>
+                            </div>
+                        </div>
+                        
+                        <!-- 技能条 5 -->
+                        <div>
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="font-medium text-gray-700">[技能名称5]</span>
+                                <span class="text-gray-600">[熟练度]%</span>
+                            </div>
+                            <div class="h-2 bg-gray-200 rounded-full overflow-hidden">
+                                <div class="h-full bg-primary rounded-full" style="width: [熟练度]%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 技能分布图表 -->
+                <div class="bg-gray-50 p-8 rounded-xl shadow-sm">
+                    <h3 class="text-xl font-semibold mb-6 text-dark flex items-center">
+                        <i class="fa fa-pie-chart text-primary mr-3"></i>技能分布
+                    </h3>
+                    <div class="aspect-square max-w-md mx-auto">
+                        <canvas id="skillsChart"></canvas>
+                    </div>
+                </div>
+                
+                <!-- 软技能 -->
+                <div class="bg-gray-50 p-8 rounded-xl shadow-sm md:col-span-2">
+                    <h3 class="text-xl font-semibold mb-6 text-dark flex items-center">
+                        <i class="fa fa-users text-primary mr-3"></i>软技能
+                    </h3>
+                    
+                    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-6">
+                        <!-- 软技能项 1 -->
+                        <div class="text-center p-4 bg-white rounded-lg shadow-sm hover:shadow-md transition-all duration-300">
+                            <div class="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
+                                <i class="fa fa-comments text-2xl text-primary"></i>
+                            </div>
+                            <h4 class="font-medium text-gray-700">[软技能1]</h4>
+                        </div>
+                        
+                        <!-- 软技能项 2 -->
+                        <div class="text-center p-4 bg-white rounded-lg shadow-sm hover:shadow-md transition-all duration-300">
+                            <div class="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
+                                <i class="fa fa-clock-o text-2xl text-primary"></i>
+                            </div>
+                            <h4 class="font-medium text-gray-700">[软技能2]</h4>
+                        </div>
+                        
+                        <!-- 软技能项 3 -->
+                        <div class="text-center p-4 bg-white rounded-lg shadow-sm hover:shadow-md transition-all duration-300">
+                            <div class="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
+                                <i class="fa fa-lightbulb-o text-2xl text-primary"></i>
+                            </div>
+                            <h4 class="font-medium text-gray-700">[软技能3]</h4>
+                        </div>
+                        
+                        <!-- 软技能项 4 -->
+                        <div class="text-center p-4 bg-white rounded-lg shadow-sm hover:shadow-md transition-all duration-300">
+                            <div class="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
+                                <i class="fa fa-users text-2xl text-primary"></i>
+                            </div>
+                            <h4 class="font-medium text-gray-700">[软技能4]</h4>
+                        </div>
+                        
+                        <!-- 软技能项 5 -->
+                        <div class="text-center p-4 bg-white rounded-lg shadow-sm hover:shadow-md transition-all duration-300">
+                            <div class="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
+                                <i class="fa fa-cogs text-2xl text-primary"></i>
+                            </div>
+                            <h4 class="font-medium text-gray-700">[软技能5]</h4>
+                        </div>
+                        
+                        <!-- 软技能项 6 -->
+                        <div class="text-center p-4 bg-white rounded-lg shadow-sm hover:shadow-md transition-all duration-300">
+                            <div class="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
+                                <i class="fa fa-calendar-check-o text-2xl text-primary"></i>
+                            </div>
+                            <h4 class="font-medium text-gray-700">[软技能6]</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 兴趣爱好 -->
+    <section id="hobbies" class="py-20 bg-gray-50">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-[clamp(1.8rem,3vw,2.5rem)] font-bold text-dark mb-4">兴趣爱好</h2>
+                <div class="w-20 h-1 bg-primary mx-auto mb-6 rounded-full"></div>
+                <p class="text-gray-600 max-w-2xl mx-auto">
+                    工作之外的我，丰富多样的兴趣爱好
+                </p>
+            </div>
+            
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- 兴趣爱好项 1 -->
+                <div class="bg-white rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-all duration-300 transform hover:-translate-y-1">
+                    <div class="h-48 overflow-hidden">
+                        <img src="https://picsum.photos/id/10/800/600" alt="兴趣爱好图片" class="w-full h-full object-cover transform hover:scale-105 transition-transform duration-500">
+                    </div>
+                    <div class="p-6">
+                        <div class="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center mb-4">
+                            <i class="fa fa-[图标名称] text-xl text-primary"></i>
+                        </div>
+                        <h3 class="text-xl font-semibold text-dark mb-2">[兴趣爱好1]</h3>
+                        <p class="text-gray-600">
+                            [简要描述这个兴趣爱好，包括你为什么喜欢它，你从中获得了什么，以及你投入的程度。]
+                        </p>
+                    </div>
+                </div>
+                
+                <!-- 兴趣爱好项 2 -->
+                <div class="bg-white rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-all duration-300 transform hover:-translate-y-1">
+                    <div class="h-48 overflow-hidden">
+                        <img src="https://picsum.photos/id/20/800/600" alt="兴趣爱好图片" class="w-full h-full object-cover transform hover:scale-105 transition-transform duration-500">
+                    </div>
+                    <div class="p-6">
+                        <div class="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center mb-4">
+                            <i class="fa fa-[图标名称] text-xl text-primary"></i>
+                        </div>
+                        <h3 class="text-xl font-semibold text-dark mb-2">[兴趣爱好2]</h3>
+                        <p class="text-gray-600">
+                            [简要描述这个兴趣爱好，包括你为什么喜欢它，你从中获得了什么，以及你投入的程度。]
+                        </p>
+                    </div>
+                </div>
+                
+                <!-- 兴趣爱好项 3 -->
+                <div class="bg-white rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-all duration-300 transform hover:-translate-y-1">
+                    <div class="h-48 overflow-hidden">
+                        <img src="https://picsum.photos/id/30/800/600" alt="兴趣爱好图片" class="w-full h-full object-cover transform hover:scale-105 transition-transform duration-500">
+                    </div>
+                    <div class="p-6">
+                        <div class="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center mb-4">
+                            <i class="fa fa-[图标名称] text-xl text-primary"></i>
+                        </div>
+                        <h3 class="text-xl font-semibold text-dark mb-2">[兴趣爱好3]</h3>
+                        <p class="text-gray-600">
+                            [简要描述这个兴趣爱好，包括你为什么喜欢它，你从中获得了什么，以及你投入的程度。]
+                        </p>
+                    </div>
+                </div>
+                
+                <!-- 兴趣爱好项 4 -->
+                <div class="bg-white rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-all duration-300 transform hover:-translate-y-1">
+                    <div class="h-48 overflow-hidden">
+                        <img src="https://picsum.photos/id/40/800/600" alt="兴趣爱好图片" class="w-full h-full object-cover transform hover:scale-105 transition-transform duration-500">
+                    </div>
+                    <div class="p-6">
+                        <div class="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center mb-4">
+                            <i class="fa fa-[图标名称] text-xl text-primary"></i>
+                        </div>
+                        <h3 class="text-xl font-semibold text-dark mb-2">[兴趣爱好4]</h3>
+                        <p class="text-gray-600">
+                            [简要描述这个兴趣爱好，包括你为什么喜欢它，你从中获得了什么，以及你投入的程度。]
+                        </p>
+                    </div>
+                </div>
+                
+                <!-- 兴趣爱好项 5 -->
+                <div class="bg-white rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-all duration-300 transform hover:-translate-y-1">
+                    <div class="h-48 overflow-hidden">
+                        <img src="https://picsum.photos/id/50/800/600" alt="兴趣爱好图片" class="w-full h-full object-cover transform hover:scale-105 transition-transform duration-500">
+                    </div>
+                    <div class="p-6">
+                        <div class="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center mb-4">
+                            <i class="fa fa-[图标名称] text-xl text-primary"></i>
+                        </div>
+                        <h3 class="text-xl font-semibold text-dark mb-2">[兴趣爱好5]</h3>
+                        <p class="text-gray-600">
+                            [简要描述这个兴趣爱好，包括你为什么喜欢它，你从中获得了什么，以及你投入的程度。]
+                        </p>
+                    </div>
+                </div>
+                
+                <!-- 兴趣爱好项 6 -->
+                <div class="bg-white rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-all duration-300 transform hover:-translate-y-1">
+                    <div class="h-48 overflow-hidden">
+                        <img src="https://picsum.photos/id/60/800/600" alt="兴趣爱好图片" class="w-full h-full object-cover transform hover:scale-105 transition-transform duration-500">
+                    </div>
+                    <div class="p-6">
+                        <div class="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center mb-4">
+                            <i class="fa fa-[图标名称] text-xl text-primary"></i>
+                        </div>
+                        <h3 class="text-xl font-semibold text-dark mb-2">[兴趣爱好6]</h3>
+                        <p class="text-gray-600">
+                            [简要描述这个兴趣爱好，包括你为什么喜欢它，你从中获得了什么，以及你投入的程度。]
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 联系我 -->
+    <section id="contact" class="py-20 bg-white">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-[clamp(1.8rem,3vw,2.5rem)] font-bold text-dark mb-4">联系我</h2>
+                <div class="w-20 h-1 bg-primary mx-auto mb-6 rounded-full"></div>
+                <p class="text-gray-600 max-w-2xl mx-auto">
+                    有任何问题或合作意向，请随时与我联系
+                </p>
+            </div>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+                <!-- 联系表单 -->
+                <div class="bg-gray-50 p-8 rounded-xl shadow-sm">
+                    <h3 class="text-xl font-semibold mb-6 text-dark">发送消息</h3>
+                    
+                    <form id="contactForm" class="space-y-6">
+                        <div>
+                            <label for="name" class="block text-gray-700 font-medium mb-2">姓名</label>
+                            <input type="text" id="name" name="name" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200" placeholder="请输入您的姓名">
+                        </div>
+                        
+                        <div>
+                            <label for="email" class="block text-gray-700 font-medium mb-2">邮箱</label>
+                            <input type="email" id="email" name="email" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200" placeholder="请输入您的邮箱">
+                        </div>
+                        
+                        <div>
+                            <label for="subject" class="block text-gray-700 font-medium mb-2">主题</label>
+                            <input type="text" id="subject" name="subject" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200" placeholder="请输入消息主题">
+                        </div>
+                        
+                        <div>
+                            <label for="message" class="block text-gray-700 font-medium mb-2">消息</label>
+                            <textarea id="message" name="message" rows="5" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200" placeholder="请输入您的消息内容"></textarea>
+                        </div>
+                        
+                        <button type="submit" class="w-full px-6 py-3 bg-primary text-white font-medium rounded-lg shadow hover:bg-primary/90 transform hover:-translate-y-1 transition-all duration-300 flex items-center justify-center">
+                            <i class="fa fa-paper-plane mr-2"></i> 发送消息
+                        </button>
+                    </form>
+                </div>
+                
+                <!-- 联系信息 -->
+                <div class="space-y-8">
+                    <div class="bg-gray-50 p-8 rounded-xl shadow-sm">
+                        <h3 class="text-xl font-semibold mb-6 text-dark">联系方式</h3>
+                        
+                        <div class="space-y-6">
+                            <div class="flex items-start">
+                                <div class="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center flex-shrink-0 mr-4">
+                                    <i class="fa fa-map-marker text-xl text-primary"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-medium text-dark mb-1">地址</h4>
+                                    <p class="text-gray-600">[详细地址信息]</p>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-start">
+                                <div class="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center flex-shrink-0 mr-4">
+                                    <i class="fa fa-envelope text-xl text-primary"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-medium text-dark mb-1">邮箱</h4>
+                                    <p class="text-gray-600">[邮箱地址]</p>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-start">
+                                <div class="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center flex-shrink-0 mr-4">
+                                    <i class="fa fa-phone text-xl text-primary"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-medium text-dark mb-1">电话</h4>
+                                    <p class="text-gray-600">[电话号码]</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-8">
+                            <h4 class="font-medium text-dark mb-4">社交媒体</h4>
+                            <div class="flex space-x-4">
+                                <a href="#" class="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center text-primary hover:bg-primary hover:text-white transition-all duration-300">
+                                    <i class="fa fa-weixin"></i>
+                                </a>
+                                <a href="#" class="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center text-primary hover:bg-primary hover:text-white transition-all duration-300">
+                                    <i class="fa fa-weibo"></i>
+                                </a>
+                                <a href="#" class="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center text-primary hover:bg-primary hover:text-white transition-all duration-300">
+                                    <i class="fa fa-github"></i>
+                                </a>
+                                <a href="#" class="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center text-primary hover:bg-primary hover:text-white transition-all duration-300">
+                                    <i class="fa fa-linkedin"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 地图 -->
+                    <div class="bg-gray-50 p-8 rounded-xl shadow-sm">
+                        <h3 class="text-xl font-semibold mb-6 text-dark">位置</h3>
+                        <div class="rounded-lg overflow-hidden h-64 bg-gray-200">
+                            <!-- 这里可以放置地图嵌入代码 -->
+                            <img src="https://picsum.photos/id/1016/800/400" alt="地图位置" class="w-full h-full object-cover">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 页脚 -->
+    <footer class="bg-dark text-white py-12">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div>
+                    <h3 class="text-xl font-bold mb-4">个人门户</h3>
+                    <p class="text-gray-400 mb-6">
+                        感谢访问我的个人门户网站！这里展示了我的基本信息、工作经历、技能专长和兴趣爱好。
+                    </p>
+                    <div class="flex space-x-4">
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors duration-300">
+                            <i class="fa fa-weixin text-xl"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors duration-300">
+                            <i class="fa fa-weibo text-xl"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors duration-300">
+                            <i class="fa fa-github text-xl"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors duration-300">
+                            <i class="fa fa-linkedin text-xl"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <div>
+                    <h3 class="text-lg font-semibold mb-4">快速链接</h3>
+                    <ul class="space-y-2">
+                        <li><a href="#home" class="text-gray-400 hover:text-white transition-colors duration-300">首页</a></li>
+                        <li><a href="#about" class="text-gray-400 hover:text-white transition-colors duration-300">关于我</a></li>
+                        <li><a href="#work" class="text-gray-400 hover:text-white transition-colors duration-300">工作经历</a></li>
+                        <li><a href="#skills" class="text-gray-400 hover:text-white transition-colors duration-300">技能专长</a></li>
+                        <li><a href="#hobbies" class="text-gray-400 hover:text-white transition-colors duration-300">兴趣爱好</a></li>
+                        <li><a href="#contact" class="text-gray-400 hover:text-white transition-colors duration-300">联系我</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h3 class="text-lg font-semibold mb-4">联系我</h3>
+                    <ul class="space-y-3">
+                        <li class="flex items-center">
+                            <i class="fa fa-map-marker text-primary mr-3 w-5"></i>
+                            <span class="text-gray-400">[详细地址信息]</span>
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fa fa-envelope text-primary mr-3 w-5"></i>
+                            <span class="text-gray-400">[邮箱地址]</span>
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fa fa-phone text-primary mr-3 w-5"></i>
+                            <span class="text-gray-400">[电话号码]</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="border-t border-gray-800 mt-12 pt-8 text-center">
+                <p class="text-gray-500">
+                    &copy; [当前年份] 个人门户. 保留所有权利.
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- 返回顶部按钮 -->
+    <button id="back-to-top" class="fixed bottom-8 right-8 bg-primary text-white w-12 h-12 rounded-full flex items-center justify-center shadow-lg opacity-0 invisible transition-all duration-300 hover:bg-primary/90 transform hover:-translate-y-1">
+        <i class="fa fa-arrow-up"></i>
+    </button>
+
+    <!-- JavaScript -->
+    <script>
+        // 技能图表
+        document.addEventListener('DOMContentLoaded', function() {
+            // 初始化技能图表
+            const ctx = document.getElementById('skillsChart').getContext('2d');
+            const skillsChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['前端开发', '后端开发', 'UI/UX设计', '项目管理', '数据分析'],
+                    datasets: [{
+                        data: [40, 30, 15, 10, 5],
+                        backgroundColor: [
+                            '#3b82f6',
+                            '#10b981',
+                            '#6366f1',
+                            '#f59e0b',
+                            '#ef4444'
+                        ],
+                        borderWidth: 0,
+                        hoverOffset: 10
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'right',
+                            labels: {
+                                padding: 20,
+                                font: {
+                                    size: 12
+                                }
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.label + ': ' + context.raw + '%';
+                                }
+                            }
+                        }
+                    },
+                    cutout: '70%',
+                    animation: {
+                        animateScale: true,
+                        animateRotate: true
+                    }
+                }
+            });
+            
+            // 移动端菜单切换
+            const menuToggle = document.getElementById('menu-toggle');
+            const mobileMenu = document.getElementById('mobile-menu');
+            
+            menuToggle.addEventListener('click', function() {
+                mobileMenu.classList.toggle('hidden');
+            });
+            
+            // 平滑滚动
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    
+                    // 关闭移动端菜单
+                    if (!mobileMenu.classList.contains('hidden')) {
+                        mobileMenu.classList.add('hidden');
+                    }
+                    
+                    const targetId = this.getAttribute('href');
+                    const targetElement = document.querySelector(targetId);
+                    
+                    if (targetElement) {
+                        window.scrollTo({
+                            top: targetElement.offsetTop - 80,
+                            behavior: 'smooth'
+                        });
+                    }
+                });
+            });
+            
+            // 返回顶部按钮
+            const backToTopButton = document.getElementById('back-to-top');
+            
+            window.addEventListener('scroll', function() {
+                if (window.pageYOffset > 300) {
+                    backToTopButton.classList.remove('opacity-0', 'invisible');
+                    backToTopButton.classList.add('opacity-100', 'visible');
+                } else {
+                    backToTopButton.classList.remove('opacity-100', 'visible');
+                    backToTopButton.classList.add('opacity-0', 'invisible');
+                }
+                
+                // 导航栏滚动效果
+                const navbar = document.getElementById('navbar');
+                if (window.pageYOffset > 100) {
+                    navbar.classList.add('shadow-md');
+                    navbar.classList.remove('shadow-sm');
+                } else {
+                    navbar.classList.remove('shadow-md');
+                    navbar.classList.add('shadow-sm');
+                }
+            });
+            
+            backToTopButton.addEventListener('click', function() {
+                window.scrollTo({
+                    top: 0,
+                    behavior: 'smooth'
+                });
+            });
+            
+            // 联系表单处理
+            const contactForm = document.getElementById('contactForm');
+            
+            contactForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                // 这里可以添加表单验证和提交逻辑
+                alert('感谢您的留言！我会尽快回复您。');
+                contactForm.reset();
+            });
+            
+            // 页面加载动画
+            setTimeout(function() {
+                document.body.classList.add('loaded');
+            }, 500);
+        });
+    </script>
+</body>
+</html>
